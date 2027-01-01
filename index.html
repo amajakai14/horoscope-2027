@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ดูดวง 2027 — ราศี × ปีนักษัตร × กรุ๊ปเลือด</title>
+<meta name="claude:search" content="Thai-language fortune ranking site for 2027. A three-step guided flow: pick your star sign on a horizontal snap carousel, your Chinese zodiac year on an iOS-style scroll wheel, then your blood type; each choice locks after a short pause and scrolls to the next step. A star-reading animation plays before revealing your rank out of 576 with a short reading, plus a searchable table of all 576 combinations. Dark navy constellation theme.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#22262f;--bg2:#1c1f27;--card:#2b303b;--line:#3e4554;--txt:#d9dde6;--mut:#8d94a5;--dim:#6b7285;--acc:#eef1f7}
+body{background:var(--bg);color:var(--txt);font-family:"Sarabun","Noto Sans Thai","Leelawadee UI","Tahoma",system-ui,sans-serif;
+ font-size:15px;line-height:1.85;-webkit-font-smoothing:antialiased;min-height:100vh;padding:34px 16px 90px;position:relative;overflow-x:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#bgstars{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:.5;z-index:0}
+.wrap{max-width:1000px;margin:0 auto;position:relative;z-index:1}
+.card{background:var(--card);border-radius:7px;box-shadow:0 22px 60px rgba(0,0,0,.42);padding:30px 40px 34px;position:relative;margin-bottom:22px}
+
+/* header */
+.hd{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.ring{font-variant-emoji:text;width:44px;height:44px;border:1.4px solid var(--txt);border-radius:50%;display:grid;place-items:center;font-size:20px;color:var(--acc);line-height:1}
+.brand b{font-weight:400;letter-spacing:.32em;font-size:15px;color:var(--acc)}
+.hd .tag{font-size:12.5px;color:var(--mut);letter-spacing:.04em}
+.lead{text-align:center;color:var(--mut);font-size:13.5px;margin-top:18px}
+.dots{display:flex;justify-content:center;gap:9px;margin-top:14px}
+.dots span{width:7px;height:7px;border-radius:50%;background:#434a5a;transition:.3s}
+.dots span.on{background:#eef1f7;transform:scale(1.15)}
+
+/* step cards */
+.step{scroll-margin-top:24px}
+.stephd{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:4px}
+.badge{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);color:var(--mut);font-size:11px;display:grid;place-items:center;line-height:1}
+.step.done .badge{background:#eef1f7;border-color:#eef1f7;color:#22262f}
+.steptitle{font-size:11.5px;letter-spacing:.24em;color:var(--mut)}
+.stepsub{text-align:center;font-size:12px;color:var(--dim);margin-bottom:20px}
+.picked{text-align:center;font-size:14px;color:#fff;margin-top:14px;min-height:22px}
+.picked em{font-style:normal;color:var(--dim);font-size:12px;margin-left:8px}
+
+/* lock bar */
+.lockbar{height:2px;background:#353b49;max-width:230px;margin:16px auto 0;border-radius:2px;overflow:hidden}
+.lockbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8890a4,#eef1f7)}
+.lockbar.run i{width:100%;transition:width 3s linear}
+.lockbar.done i{width:100%;transition:none;background:#eef1f7}
+.lockhint{text-align:center;font-size:11px;color:var(--dim);letter-spacing:.06em;margin-top:8px;min-height:18px}
+
+/* carousel */
+.carou{display:flex;align-items:center;justify-content:center;gap:2px;max-width:100%}
+.arw{flex:0 0 auto;background:none;border:0;color:var(--mut);font-size:24px;cursor:pointer;padding:8px 14px;line-height:1;transition:color .2s}
+.arw:hover{color:#fff}
+.items{display:flex;align-items:center;gap:6px;flex:1 1 0;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;
+ scroll-snap-type:x mandatory;scrollbar-width:none;-ms-overflow-style:none;padding:4px 0;
+ -webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.items::-webkit-scrollbar{display:none}
+.it{background:none;border:0;cursor:pointer;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:7px;padding:4px 6px;flex:0 0 86px;scroll-snap-align:center;transition:color .2s}
+.it:hover{color:var(--txt)}
+.it .gl{font-variant-emoji:text;font-size:21px;line-height:1;height:52px;display:grid;place-items:center;width:52px;border:1.3px solid transparent;border-radius:50%;transition:.25s}
+.it .nm{font-size:11.5px;letter-spacing:.06em;white-space:nowrap}
+.it.on{color:#fff}.it.on .gl{border-color:#fff;font-size:25px}.it.on .nm{color:#fff}
+
+/* ios wheel picker — narrow so the page can still be scrolled beside it */
+.picker{position:relative;height:210px;width:196px;margin:0 auto;overflow:hidden}
+.plist{height:100%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scroll-snap-type:y mandatory;
+ scrollbar-width:none;-ms-overflow-style:none;padding:84px 0;
+ -webkit-mask-image:linear-gradient(180deg,transparent,#000 21%,#000 79%,transparent);mask-image:linear-gradient(180deg,transparent,#000 21%,#000 79%,transparent)}
+.plist::-webkit-scrollbar{display:none}
+.pitem{height:42px;display:flex;align-items:center;justify-content:center;gap:9px;scroll-snap-align:center;
+ font-size:15.5px;color:#5f6676;cursor:pointer;letter-spacing:.05em;transition:color .18s,font-size .18s;user-select:none}
+.pitem .an{font-size:11.5px;opacity:.6}
+.pitem.near{color:#9299ab}
+.pitem.on{color:#fff;font-size:19px}
+.pband{position:absolute;left:8px;right:8px;top:84px;height:42px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);pointer-events:none}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+.chip{background:none;border:1px solid var(--line);color:var(--mut);border-radius:30px;padding:9px 24px;font-size:15px;letter-spacing:.06em;cursor:pointer;font-family:inherit;transition:.18s;line-height:1.5}
+.chip:hover{border-color:#6b7285;color:var(--txt)}
+.chip.on{background:#eef1f7;border-color:#eef1f7;color:#22262f}
+
+/* result */
+.resultcard{min-height:330px;display:flex;flex-direction:column;justify-content:center}
+.stage{text-align:center}
+.waiting{color:var(--dim);font-size:13.5px;letter-spacing:.06em}
+.waiting .big{display:block;font-size:30px;color:#3f4656;letter-spacing:.3em;margin-bottom:10px}
+.analyze{display:flex;flex-direction:column;align-items:center;gap:18px}
+.orbit{width:108px;height:108px;position:relative}
+.orbit svg{width:100%;height:100%;animation:spin 3.4s linear infinite}
+.orbit .pulse{position:absolute;inset:34px;border-radius:50%;border:1px solid #6d7488}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes blip{0%,100%{opacity:.25}50%{opacity:1}}
+.orbit .core{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;animation:blip 1.5s ease-in-out infinite}
+.astat{font-size:13px;color:var(--mut);letter-spacing:.08em;min-height:22px}
+.consty{height:128px;margin:0 0 16px;display:grid;place-items:center}
+.consty svg{width:100%;max-width:440px;height:128px;overflow:hidden}
+.reading{max-width:690px;margin:0 auto;opacity:0;transform:translateY(12px)}
+.reading.show{opacity:1;transform:none;transition:opacity .8s ease,transform .8s ease}
+.rankline{display:flex;align-items:baseline;justify-content:center;gap:9px;margin-bottom:4px}
+.rankno{font-size:46px;line-height:1;color:#fff;font-weight:300;transition:color .6s,text-shadow .6s}
+.rankof{font-size:13px;color:var(--dim)}
+.tier{font-size:13px;color:var(--mut);letter-spacing:.1em;margin-bottom:10px;transition:color .6s}
+.pctwrap{margin-bottom:14px}
+.pct{display:inline-block;font-size:11.5px;letter-spacing:.14em;border:1px solid;border-radius:30px;padding:3px 14px;line-height:1.7;transition:color .6s,border-color .6s}
+.combo{font-size:13.5px;color:var(--mut);margin-bottom:14px;transition:color .6s}
+.combo span{color:var(--txt)}
+.desc{font-size:14.5px;color:#c6cbd6;transition:color .6s}
+.bar{height:2px;background:#353b49;border-radius:2px;margin:20px auto 0;max-width:420px;position:relative;overflow:hidden}
+.bar{height:3px}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background-repeat:no-repeat;background-position:left center;transition:width 1s ease}
+.barlab{display:flex;justify-content:space-between;max-width:420px;margin:8px auto 0;font-size:11px;color:var(--dim)}
+.barlab .lo{color:#b0554c}.barlab .hi{color:#4f9c72}
+.acts{display:flex;justify-content:center;gap:11px;margin-top:30px;flex-wrap:wrap}
+.btn{background:none;border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:10px 22px;font-size:13px;cursor:pointer;font-family:inherit;transition:.18s}
+.btn:hover{border-color:#fff;color:#fff}
+.hide{display:none!important}
+
+/* share sheet */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(14,16,21,.82);display:flex;align-items:center;justify-content:center;padding:22px 16px;overflow-y:auto}
+.sheet{background:var(--card);border-radius:10px;max-width:420px;width:100%;padding:20px 20px 22px;box-shadow:0 30px 70px rgba(0,0,0,.6);text-align:center;margin:auto}
+.sheet h3{font-size:13px;font-weight:400;letter-spacing:.2em;color:var(--acc);margin-bottom:14px}
+.shot{width:100%;border-radius:8px;display:block;border:1px solid var(--line)}
+.sheet .tip{font-size:12px;color:var(--dim);margin-top:12px;line-height:1.8}
+.sheet .row{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.sheet textarea{width:100%;margin-top:12px;background:var(--bg2);border:1px solid var(--line);color:var(--txt);
+ border-radius:6px;padding:10px;font-family:inherit;font-size:12.5px;line-height:1.8;resize:vertical;min-height:92px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#eef1f7;color:#22262f;
+ padding:9px 20px;border-radius:30px;font-size:13px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.fromlink{font-size:12px;color:var(--dim);margin-bottom:14px;letter-spacing:.04em}
+
+/* table */
+.sech{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.sech h2{font-size:14px;font-weight:400;letter-spacing:.2em;color:var(--acc)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+select,input[type=search]{background:var(--bg2);border:1px solid var(--line);color:var(--txt);border-radius:4px;padding:7px 11px;font-size:12.5px;font-family:inherit;outline:none}
+select:focus,input[type=search]:focus{border-color:#7b8496}
+.tbl{max-height:430px;overflow:auto;border-top:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{position:sticky;top:0;background:var(--card);text-align:left;font-weight:400;color:var(--dim);font-size:11px;letter-spacing:.14em;padding:10px;border-bottom:1px solid var(--line);z-index:2}
+td{padding:9px 10px;border-bottom:1px solid #333a47;color:#c0c6d2;vertical-align:top}
+tr.me td{background:#39404f;color:#fff}
+td.n{color:#fff;width:62px;font-size:15px;font-weight:300}
+td.dsc{color:var(--mut);font-size:12px;line-height:1.7}
+tr:hover td{background:#333947;cursor:pointer}
+.empty{padding:26px;text-align:center;color:var(--dim);font-size:13px}
+.foot{text-align:center;color:var(--dim);font-size:11.5px;margin-top:8px;line-height:2}
+@media(max-width:760px){
+ .card{padding:24px 16px 28px}
+ .it{flex-basis:66px}.it .gl{width:44px;height:44px;font-size:18px}.it .nm{font-size:10px}
+ .picker{height:189px;width:168px}.plist{padding:73.5px 0}.pband{top:73.5px}
+ .rankno{font-size:38px}.consty{height:96px}.consty svg{height:96px}
+ td.dsc,th.dsc{display:none}
+}
+</style>
+</head>
+<body>
+<svg id="bgstars"></svg>
+<div class="wrap">
+
+<div class="card">
+  <div class="hd">
+    <div class="brand"><div class="ring" id="brandGlyph">✦</div><b>HOROSCOPE</b></div>
+    <div class="tag">ดูดวงแม่น ๆ ประจำปี — 2027 FORTUNE RANKING</div>
+  </div>
+  <div class="lead">ตอบ 3 ข้อ แล้วดูว่าดวงคุณอยู่อันดับที่เท่าไรจาก 576 ชุด</div>
+  <div class="dots"><span id="d0"></span><span id="d1"></span><span id="d2"></span></div>
+</div>
+
+<div class="card step" id="step1">
+  <div class="stephd"><div class="badge" id="b1">1</div><div class="steptitle">ราศี</div></div>
+  <div class="stepsub">ปัดเลือกราศีของคุณ</div>
+  <div class="carou">
+    <button class="arw" id="prev" aria-label="ราศีก่อนหน้า">‹</button>
+    <div class="items" id="items"></div>
+    <button class="arw" id="next" aria-label="ราศีถัดไป">›</button>
+  </div>
+  <div class="picked" id="p1"></div>
+  <div class="lockbar" id="lb1"><i></i></div>
+  <div class="lockhint" id="lh1">แตะหรือปัดเพื่อเลือก</div>
+</div>
+
+<div class="card step" id="step2">
+  <div class="stephd"><div class="badge" id="b2">2</div><div class="steptitle">ปีนักษัตร</div></div>
+  <div class="stepsub">เลื่อนวงล้อขึ้นลงเพื่อเลือกปีเกิด</div>
+  <div class="picker"><div class="pband"></div><div class="plist" id="zodList"></div></div>
+  <div class="picked" id="p2"></div>
+  <div class="lockbar" id="lb2"><i></i></div>
+  <div class="lockhint" id="lh2">เลื่อนวงล้อเพื่อเลือก</div>
+</div>
+
+<div class="card step" id="step3">
+  <div class="stephd"><div class="badge" id="b3">3</div><div class="steptitle">กรุ๊ปเลือด</div></div>
+  <div class="stepsub">เลือกกรุ๊ปเลือดของคุณ</div>
+  <div class="chips" id="bloods"></div>
+  <div class="picked" id="p3"></div>
+  <div class="lockbar" id="lb3"><i></i></div>
+  <div class="lockhint" id="lh3">แตะเพื่อเลือก</div>
+</div>
+
+<div class="card resultcard" id="resultCard">
+  <div class="stage">
+    <div class="fromlink hide" id="fromlink">ผลนี้มาจากลิงก์ที่เพื่อนแชร์มา — กด “เริ่มใหม่” เพื่อลองดวงของคุณเอง</div>
+    <div id="waiting" class="waiting"><span class="big">✦</span>ผลลัพธ์จะปรากฏเมื่อเลือกครบทั้ง 3 ข้อ</div>
+
+    <div id="analyze" class="analyze hide">
+      <div class="orbit">
+        <svg viewBox="0 0 108 108">
+          <circle cx="54" cy="54" r="44" fill="none" stroke="#3e4554" stroke-width="1"/>
+          <circle cx="54" cy="54" r="44" fill="none" stroke="#eef1f7" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="70 210"/>
+          <circle cx="54" cy="10" r="3.4" fill="#fff"/>
+          <circle cx="54" cy="54" r="26" fill="none" stroke="#343b4a" stroke-width="1"/>
+        </svg>
+        <div class="core"></div>
+      </div>
+      <div class="astat" id="astat">กำลังอ่านตำแหน่งดาว…</div>
+    </div>
+
+    <div id="resultBox" class="hide">
+      <div class="consty"><svg id="consty" viewBox="0 0 440 128"></svg></div>
+      <div class="reading" id="reading">
+        <div class="rankline"><span class="rankno" id="rno">—</span><span class="rankof">/ 576</span></div>
+        <div class="tier" id="tier"></div>
+        <div class="pctwrap"><span class="pct" id="pct"></span></div>
+        <div class="combo" id="combo"></div>
+        <div class="desc" id="desc"></div>
+        <div class="bar"><i id="bar"></i></div>
+        <div class="barlab"><span class="lo">อันดับ 576</span><span class="hi">อันดับ 1</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="acts">
+    <button class="btn hide" id="shareBtn">แชร์ผล</button>
+    <button class="btn" id="rand">สุ่มดูดวง</button>
+    <button class="btn" id="reset">เริ่มใหม่</button>
+    <button class="btn" id="toList">ดูอันดับทั้งหมด 576</button>
+  </div>
+</div>
+
+<div class="card" id="listSec">
+  <div class="sech">
+    <h2>ตารางอันดับ 2027</h2>
+    <div class="tools">
+      <input type="search" id="q" placeholder="ค้นหา เช่น สิงห์ มะเส็ง A">
+      <select id="fs"><option value="">ทุกราศี</option></select>
+      <select id="fz"><option value="">ทุกนักษัตร</option></select>
+      <select id="fb"><option value="">ทุกกรุ๊ปเลือด</option></select>
+    </div>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>อันดับ</th><th>ราศี</th><th>ปีนักษัตร</th><th>เลือด</th><th>ระดับ</th><th class="dsc">คำอธิบาย</th></tr></thead>
+    <tbody id="tb"></tbody>
+  </table></div>
+  <div class="empty hide" id="empty">ไม่พบข้อมูลที่ค้นหา</div>
+</div>
+
+<div class="modal hide" id="modal">
+  <div class="sheet">
+    <h3>แชร์ผลให้เพื่อน</h3>
+    <img class="shot" id="shot" alt="รูปผลดูดวงปี 2027">
+    <div class="tip" id="shotTip">กดค้างที่รูปเพื่อบันทึกลงเครื่อง แล้วส่งต่อได้เลย</div>
+    <div class="row">
+      <button class="btn" id="copyTxt">คัดลอกข้อความ + ลิงก์</button>
+      <button class="btn" id="closeModal">ปิด</button>
+    </div>
+    <textarea id="shareText" class="hide" readonly></textarea>
+  </div>
+</div>
+
+<div class="foot">
+  ลำดับอันดับอ้างอิงจาก “2027年モデルプレス最強運勢占いランキング” ของ modelpress (mdpr.jp) — คำอธิบายภาษาไทยเรียบเรียงใหม่<br>
+  เพื่อความบันเทิงเท่านั้น · รวม 576 ชุด (12 ราศี × 12 นักษัตร × 4 กรุ๊ปเลือด)
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let DATA=null,S,Z,B,R;
+const idx={}, sel={s:null,z:null,b:null}, lockedOn={s:false,z:false,b:false};
+const LOCK_MS=3000, SLOW=3000, FAST=1300;
+let firstReveal=true, timers={s:0,z:0,b:0}, aTimers=[];
+
+fetch("data.json").then(r=>r.json()).then(d=>{DATA=d;boot();})
+ .catch(()=>{$('waiting').textContent="โหลดข้อมูลไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง";});
+
+function boot(){
+S=DATA.signs;Z=DATA.zods;B=DATA.bloods;R=DATA.rows;
+R.forEach(r=>idx[r.s+'-'+r.z+'-'+r.b]=r);
+
+/* ---------- background + constellation art ---------- */
+function rng(seed){let x=seed*9301+49297;return()=>{x=(x*9301+49297)%233280;return x/233280;}}
+function drawConsty(i){
+  const r=rng(i+3), pts=[], n=7;
+  for(let k=0;k<n;k++){const t=k/(n-1);
+    pts.push([40+t*360+(r()-.5)*44, Math.max(14,Math.min(114, 64+Math.sin(t*3.1+i)*26+(r()-.5)*30))]);}
+  let s='';
+  for(let k=0;k<n-1;k++) s+=`<line x1="${pts[k][0].toFixed(1)}" y1="${pts[k][1].toFixed(1)}" x2="${pts[k+1][0].toFixed(1)}" y2="${pts[k+1][1].toFixed(1)}" stroke="#9aa2b4" stroke-width=".8" opacity=".75"/>`;
+  const br=pts[2], bt=[br[0]+(r()-.5)*90, Math.max(14,Math.min(104, br[1]+(r()>.5?40:-40)))];
+  s+=`<line x1="${br[0].toFixed(1)}" y1="${br[1].toFixed(1)}" x2="${bt[0].toFixed(1)}" y2="${bt[1].toFixed(1)}" stroke="#9aa2b4" stroke-width=".8" opacity=".6"/>`;
+  pts.concat([bt]).forEach((p,k)=>{const rad=k===3?5.2:(k%3===0?2.6:2);
+    s+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${rad}" fill="#fff" opacity="${k===3?1:.88}"/>`;});
+  $('consty').innerHTML=s;
+}
+(function(){const w=innerWidth,h=Math.max(innerHeight,900),r=rng(99);let s='';
+  for(let g=0;g<7;g++){const cx=r()*w,cy=r()*h,pp=[];
+    for(let k=0;k<5;k++) pp.push([cx+(r()-.5)*230, cy+(r()-.5)*190]);
+    for(let k=0;k<4;k++) s+=`<line x1="${pp[k][0]}" y1="${pp[k][1]}" x2="${pp[k+1][0]}" y2="${pp[k+1][1]}" stroke="#737c91" stroke-width=".7" opacity=".5"/>`;
+    pp.forEach((p,k)=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${k===1?4:2.2}" fill="#c9cfdb" opacity=".65"/>`);}
+  const el=$('bgstars');el.setAttribute('viewBox',`0 0 ${w} ${h}`);el.innerHTML=s;})();
+
+/* ---------- step machinery ---------- */
+const STEP={s:{n:1,card:$('step1'),badge:$('b1'),pick:$('p1'),bar:$('lb1'),hint:$('lh1'),idle:'แตะหรือปัดเพื่อเลือก'},
+            z:{n:2,card:$('step2'),badge:$('b2'),pick:$('p2'),bar:$('lb2'),hint:$('lh2'),idle:'เลื่อนวงล้อเพื่อเลือก'},
+            b:{n:3,card:$('step3'),badge:$('b3'),pick:$('p3'),bar:$('lb3'),hint:$('lh3'),idle:'แตะเพื่อเลือก'}};
+const ORDER=['s','z','b'];
+const allChosen=()=>ORDER.every(k=>sel[k]!==null);
+const label=k=>k==='s'?S[sel.s].th:k==='z'?'ปี'+Z[sel.z].th:'กรุ๊ปเลือด '+B[sel.b];
+const sub=k=>k==='s'?S[sel.s].date:k==='z'?Z[sel.z].an:'';
+
+function choose(k,v,recenter){
+  if(v===null||v===undefined)return;
+  sel[k]=v; lockedOn[k]=false;
+  paintStep(k); paintControls(recenter!==false); paintDots();
+  armLock(k);
+}
+let lastArm={s:0,z:0,b:0};
+function bumpLock(k){            /* called on every scroll tick: push the 3s countdown back */
+  const now=Date.now();
+  if(now-lastArm[k]<140){clearTimeout(timers[k]);timers[k]=setTimeout(()=>doLock(k,true),LOCK_MS);return;}
+  armLock(k);
+}
+function pick(k,v){            /* a deliberate tap: lock at once, no countdown */
+  choose(k,v);
+  doLock(k,true);
+}
+function armLock(k){
+  const st=STEP[k];
+  lastArm[k]=Date.now();
+  clearTimeout(timers[k]);
+  st.bar.classList.remove('done','run'); void st.bar.offsetWidth; st.bar.classList.add('run');
+  st.hint.textContent='ล็อกค่าใน 3 วินาที…';
+  st.card.classList.remove('done'); st.badge.textContent=st.n;
+  timers[k]=setTimeout(()=>doLock(k,true),LOCK_MS);
+}
+function doLock(k,advance){
+  const st=STEP[k];
+  clearTimeout(timers[k]); lockedOn[k]=true;
+  st.bar.classList.remove('run'); st.bar.classList.add('done');
+  st.hint.textContent='ล็อกแล้ว · แตะเพื่อแก้ไข';
+  st.card.classList.add('done'); st.badge.textContent='✓';
+  if(!advance)return;
+  if(allChosen()) goResult(firstReveal?SLOW:FAST);
+  else{
+    const nxt=ORDER.find(x=>sel[x]===null);
+    if(nxt) STEP[nxt].card.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+}
+function paintStep(k){
+  const st=STEP[k];
+  st.pick.innerHTML = sel[k]===null?'':`${label(k)}${sub(k)?`<em>${sub(k)}</em>`:''}`;
+  if(sel[k]===null){st.hint.textContent=st.idle;st.bar.classList.remove('run','done');st.card.classList.remove('done');st.badge.textContent=st.n;}
+}
+function paintDots(){ORDER.forEach((k,i)=>$('d'+i).classList.toggle('on',sel[k]!==null));}
+
+/* ---------- sign carousel ---------- */
+const items=$('items');
+let sTouched=false, sLock=0, sT=0;
+items.innerHTML=S.map((s,i)=>`<button class="it" data-s="${i}"><span class="gl">${s.g}\uFE0E</span><span class="nm">${s.th.replace('ราศี','')}</span></button>`).join('');
+items.querySelectorAll('.it').forEach(btn=>btn.onclick=()=>{sTouched=true;pick('s',+btn.dataset.s);});
+['pointerdown','wheel','touchstart','keydown'].forEach(ev=>items.addEventListener(ev,()=>{sTouched=true;},{passive:true}));
+function nearestSign(){
+  const ir=items.getBoundingClientRect(), cx=ir.left+ir.width/2;
+  let best=0,bd=1e9;
+  [...items.children].forEach((b,i)=>{const r=b.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-cx);if(d<bd){bd=d;best=i;}});
+  return best;
+}
+items.addEventListener('scroll',()=>{
+  if(sLock||!sTouched)return;
+  const i=nearestSign();
+  if(i!==sel.s) choose('s',i,false);   /* follow whatever sits in the middle, no re-centering mid-drag */
+  else if(sel.s!==null) bumpLock('s'); /* still scrolling: restart the 3s countdown */
+  clearTimeout(sT);
+  sT=setTimeout(()=>centerSign(true),170);
+},{passive:true});
+function padCarou(){            /* idempotent: touching padding would nudge scrollLeft and re-fire scroll */
+  const b=items.children[0]; if(!b)return;
+  const pad=Math.max(0,(items.clientWidth-b.offsetWidth)/2);
+  if(Math.abs((parseFloat(items.style.paddingLeft)||0)-pad)<.5)return;
+  items.style.paddingLeft=items.style.paddingRight=pad+'px';
+}
+function centerSign(smooth){
+  padCarou();
+  const b=items.children[sel.s===null?0:sel.s]; if(!b)return;
+  const ir=items.getBoundingClientRect(), br=b.getBoundingClientRect();
+  const delta=(br.left+br.width/2)-(ir.left+ir.width/2);
+  if(Math.abs(delta)<1)return;
+  sLock=1; items.scrollTo({left:items.scrollLeft+delta,behavior:smooth?'smooth':'auto'});
+  setTimeout(()=>{sLock=0;},smooth?450:30);
+}
+$('prev').onclick=()=>{sTouched=true;choose('s',((sel.s===null?1:sel.s)+S.length-1)%S.length);};
+$('next').onclick=()=>{sTouched=true;choose('s',((sel.s===null?-1:sel.s)+1)%S.length);};
+
+/* ---------- zodiac wheel ---------- */
+const IH=42, plist=$('zodList');
+let zTouched=false, zLock=0, zT=0;
+plist.innerHTML=Z.map((z,i)=>`<div class="pitem" data-z="${i}" role="button" tabindex="0">${z.th}<span class="an">${z.an}</span></div>`).join('');
+plist.querySelectorAll('.pitem').forEach(d=>d.onclick=()=>{zTouched=true;pick('z',+d.dataset.z);});
+['pointerdown','wheel','touchstart','keydown'].forEach(ev=>plist.addEventListener(ev,()=>{zTouched=true;},{passive:true}));
+plist.addEventListener('scroll',()=>{
+  markZod();
+  if(zLock||!zTouched)return;
+  const i=Math.max(0,Math.min(Z.length-1,Math.round(plist.scrollTop/IH)));
+  if(i!==sel.z) choose('z',i,false);
+  else if(sel.z!==null) bumpLock('z');
+  clearTimeout(zT);
+  zT=setTimeout(()=>scrollZod(true),170);
+},{passive:true});
+function markZod(){
+  const c=plist.scrollTop/IH;
+  [...plist.children].forEach((d,i)=>{const dd=Math.abs(i-c);
+    d.classList.toggle('on',dd<.5); d.classList.toggle('near',dd>=.5&&dd<1.5);});
+}
+function scrollZod(smooth){
+  const want=(sel.z===null?0:sel.z)*IH;
+  if(Math.abs(plist.scrollTop-want)<2){markZod();return;}
+  zLock=1; plist.scrollTo({top:want,behavior:smooth?'smooth':'auto'});
+  setTimeout(()=>{zLock=0;markZod();},smooth?450:30);
+}
+
+/* ---------- blood ---------- */
+function paintControls(recenter){
+  [...items.children].forEach((b,i)=>b.classList.toggle('on',i===sel.s));
+  $('brandGlyph').textContent=sel.s===null?'✦':S[sel.s].g+'\uFE0E';
+  if(recenter!==false){centerSign(true); scrollZod(true);}
+  $('bloods').querySelectorAll('.chip').forEach((c,i)=>c.classList.toggle('on',i===sel.b));
+}
+$('bloods').innerHTML=B.map((b,i)=>`<button class="chip" data-b="${i}">${b}</button>`).join('');
+$('bloods').querySelectorAll('.chip').forEach(c=>c.onclick=()=>pick('b',+c.dataset.b));
+
+/* ---------- result + analysing animation ---------- */
+/* rank colour ramp: 1% buckets, green (top 1%) -> yellow-orange (mid) -> red (100%) */
+function rampHSL(t){
+  let hu,sa,li;
+  if(t<.5){const u=t/.5; hu=142-(142-40)*u; sa=52+(82-52)*u; li=52+(56-52)*u;}
+  else{const u=(t-.5)/.5; hu=40-(40-4)*u; sa=82-(82-68)*u; li=56-(56-53)*u;}
+  return [hu,sa,li];
+}
+function rankColor(pct,alpha){               /* pct = 1..100 */
+  const [hu,sa,li]=rampHSL((Math.min(100,Math.max(1,pct))-1)/99);
+  return `hsla(${hu.toFixed(1)},${sa.toFixed(0)}%,${li.toFixed(0)}%,${alpha===undefined?1:alpha})`;
+}
+function rankTint(pct,sat,light){            /* same hue, softened for body text */
+  const [hu]=rampHSL((Math.min(100,Math.max(1,pct))-1)/99);
+  return `hsl(${hu.toFixed(1)},${sat}%,${light}%)`;
+}
+const RAMP_CSS=(()=>{                        /* left = rank 576 (red) … right = rank 1 (green) */
+  const st=[];
+  for(let k=100;k>=1;k--){const c=rankColor(k);st.push(`${c} ${((100-k)/99*100).toFixed(2)}%`);}
+  return `linear-gradient(90deg,${st.join(',')})`;
+})();
+
+const STATUS=['กำลังอ่านตำแหน่งดาว…','เทียบรอบปีนักษัตร…','ประมวลผลกรุ๊ปเลือด…','จัดอันดับจาก 576 ชุด…'];
+function clearA(){aTimers.forEach(clearTimeout);aTimers=[];}
+function goResult(dur){
+  clearA();
+  $('waiting').classList.add('hide');
+  $('resultBox').classList.add('hide');
+  $('reading').classList.remove('show');
+  $('analyze').classList.remove('hide');
+  $('resultCard').scrollIntoView({behavior:'smooth',block:'center'});
+  STATUS.forEach((t,i)=>{
+    if(i*(dur/STATUS.length)<dur) aTimers.push(setTimeout(()=>{$('astat').textContent=t;},i*(dur/STATUS.length)));
+  });
+  aTimers.push(setTimeout(reveal,dur));
+}
+function reveal(){
+  const row=idx[sel.s+'-'+sel.z+'-'+sel.b];
+  drawConsty(sel.s);
+  const pct=Math.max(1,Math.ceil(row.r/576*100));     /* 1% = อันดับต้น ๆ, 100% = ท้ายตาราง */
+  const col=rankColor(pct);
+  $('rno').textContent=row.r;
+  $('rno').style.color=col;
+  $('rno').style.textShadow='0 0 30px '+rankColor(pct,.45);
+  $('tier').textContent=row.t;
+  $('tier').style.color=rankColor(pct,.9);
+  const pe=$('pct');
+  pe.textContent = pct<=50 ? ('ท็อป '+pct+'% ของทั้งหมด') : ('ท้ายตาราง '+(101-pct)+'%');
+  pe.style.color=col; pe.style.borderColor=rankColor(pct,.55);
+  $('desc').style.color=rankTint(pct,22,84);
+  $('combo').style.color=rankTint(pct,16,66);
+  $('combo').innerHTML=`<span>${S[sel.s].th}</span> × <span>ปี${Z[sel.z].th}</span> × <span>กรุ๊ป ${B[sel.b]}</span> &nbsp;·&nbsp; ${S[sel.s].date}`;
+  $('desc').textContent=row.d;
+  $('analyze').classList.add('hide');
+  $('resultBox').classList.remove('hide');
+  const g=Math.max(.6,(576-row.r)/575*100);            /* how far along the scale, left→right */
+  const bi=$('bar');
+  bi.style.width='0%';
+  bi.style.backgroundImage=RAMP_CSS;
+  bi.style.backgroundSize=(10000/g).toFixed(2)+'% 100%';
+  bi.style.boxShadow='0 0 14px '+rankColor(pct,.5);
+  requestAnimationFrame(()=>{$('reading').classList.add('show');
+    setTimeout(()=>{bi.style.width=g.toFixed(1)+'%';},250);});
+  $('shareBtn').classList.remove('hide');
+  try{history.replaceState(null,'','#s'+sel.s+'z'+sel.z+'b'+sel.b);}catch(e){}
+  firstReveal=false;
+  renderTable();
+}
+function setAll(s,z,b){
+  clearA(); ORDER.forEach(k=>clearTimeout(timers[k]));
+  sel.s=s;sel.z=z;sel.b=b; sTouched=zTouched=true;
+  ORDER.forEach(k=>{paintStep(k);doLock(k,false);});
+  paintControls(); paintDots();
+  goResult(firstReveal?SLOW:FAST);
+}
+$('rand').onclick=()=>setAll(Math.floor(Math.random()*12),Math.floor(Math.random()*12),Math.floor(Math.random()*4));
+$('reset').onclick=()=>{
+  clearA(); ORDER.forEach(k=>{clearTimeout(timers[k]);sel[k]=null;lockedOn[k]=false;
+    STEP[k].bar.classList.remove('run','done');STEP[k].card.classList.remove('done');STEP[k].badge.textContent=STEP[k].n;paintStep(k);});
+  sTouched=zTouched=false; firstReveal=true;
+  paintControls(); paintDots();
+  $('analyze').classList.add('hide');$('resultBox').classList.add('hide');$('waiting').classList.remove('hide');
+  $('shareBtn').classList.add('hide');$('fromlink').classList.add('hide');
+  try{history.replaceState(null,'',location.pathname);}catch(e){}
+  $('step1').scrollIntoView({behavior:'smooth',block:'center'});
+  renderTable();
+};
+$('toList').onclick=()=>$('listSec').scrollIntoView({behavior:'smooth'});
+
+/* ---------- share ---------- */
+function shareLink(){return location.origin+location.pathname;}
+function shareMsg(){
+  const row=idx[sel.s+'-'+sel.z+'-'+sel.b];
+  const pct=Math.max(1,Math.ceil(row.r/576*100));
+  const band=pct<=50?('ท็อป '+pct+'%'):('ท้ายตาราง '+(101-pct)+'%');
+  return `ดวงปี 2027 ของเรา\n${S[sel.s].th} × ปี${Z[sel.z].th} × กรุ๊ป ${B[sel.b]}\n`
+       + `อันดับ ${row.r} จาก 576 (${band}) — ${row.t}\n\nมาลองดูของคุณบ้าง\n${shareLink()}`;
+}
+function wrapTh(ctx,text,maxW){
+  let units;
+  try{units=[...new Intl.Segmenter('th',{granularity:'word'}).segment(text)].map(x=>x.segment);}
+  catch(e){units=text.split('');}
+  const lines=[];let cur='';
+  for(const u of units){
+    if(cur && ctx.measureText(cur+u).width>maxW){lines.push(cur);cur=u;}
+    else cur+=u;
+  }
+  if(cur)lines.push(cur);
+  return lines;
+}
+function buildShot(){
+  const row=idx[sel.s+'-'+sel.z+'-'+sel.b];
+  const pct=Math.max(1,Math.ceil(row.r/576*100)), col=rankColor(pct);
+  const W=1080,c=document.createElement('canvas');
+  const x0=c.getContext('2d');
+  const F=(w,sz)=>`${w} ${sz}px "Sarabun","Noto Sans Thai","Leelawadee UI","Tahoma",sans-serif`;
+  x0.font=F(400,31);
+  const lines=wrapTh(x0,row.d,W-240).slice(0,8);
+  const descBottom=826+lines.length*50, by=descBottom+86, H=by+196;
+  c.width=W;c.height=H;
+  const x=c.getContext('2d');
+  x.fillStyle='#22262f';x.fillRect(0,0,W,H);
+  x.fillStyle='#2b303b';x.fillRect(48,48,W-96,H-96);
+  /* faint stars */
+  const r0=rng(77);
+  for(let k=0;k<46;k++){x.globalAlpha=.13+r0()*.25;x.beginPath();
+    x.arc(60+r0()*(W-120),60+r0()*(H-120),1+r0()*2.2,0,7);x.fillStyle='#c9cfdb';x.fill();}
+  x.globalAlpha=1;
+  x.textAlign='center';
+  x.fillStyle='#8d94a5';x.font=F(400,26);x.fillText('H O R O S C O P E   2 0 2 7',W/2,150);
+  /* constellation */
+  const rr=rng(sel.s+3),pts=[],n=7;
+  for(let k=0;k<n;k++){const t=k/(n-1);
+    pts.push([170+t*740+(rr()-.5)*90, 262+Math.sin(t*3.1+sel.s)*50+(rr()-.5)*54]);}
+  x.strokeStyle='rgba(154,162,180,.75)';x.lineWidth=2;
+  x.beginPath();pts.forEach((p,k)=>k?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();
+  pts.forEach((p,k)=>{x.beginPath();x.arc(p[0],p[1],k===3?11:5,0,7);x.fillStyle='#fff';x.fill();});
+  /* rank */
+  x.textAlign='right';x.fillStyle=col;x.font=F(300,168);x.fillText(String(row.r),W/2+34,520);
+  x.textAlign='left';x.fillStyle='#6b7285';x.font=F(400,36);x.fillText('/ 576',W/2+54,520);
+  x.textAlign='center';
+  x.fillStyle=col;x.font=F(400,34);x.fillText(row.t,W/2,585);
+  /* pill */
+  const band=pct<=50?('ท็อป '+pct+'% ของทั้งหมด'):('ท้ายตาราง '+(101-pct)+'%');
+  x.font=F(400,28);const bw=x.measureText(band).width+64;
+  x.strokeStyle=rankColor(pct,.6);x.lineWidth=2;
+  if(x.roundRect){x.beginPath();x.roundRect(W/2-bw/2,620,bw,56,28);x.stroke();}
+  x.fillStyle=col;x.fillText(band,W/2,658);
+  /* combo */
+  x.fillStyle='#b9c0cd';x.font=F(400,34);
+  x.fillText(`${S[sel.s].th} × ปี${Z[sel.z].th} × กรุ๊ป ${B[sel.b]}`,W/2,748);
+  /* description */
+  x.fillStyle=rankTint(pct,20,82);x.font=F(400,31);
+  lines.forEach((ln,k)=>x.fillText(ln,W/2,826+k*50));
+  /* gradient bar */
+  const bx=140,bw2=W-280,g=Math.max(.01,(576-row.r)/575);
+  x.fillStyle='#353b49';x.fillRect(bx,by,bw2,6);
+  const grd=x.createLinearGradient(bx,0,bx+bw2,0);
+  for(let k=0;k<=20;k++){const q=k/20;grd.addColorStop(q,rankColor(100-Math.round(q*99)));}
+  x.fillStyle=grd;x.fillRect(bx,by,bw2*g,6);
+  x.fillStyle='#6b7285';x.font=F(400,24);
+  x.textAlign='left';x.fillText('อันดับ 576',bx,by+44);
+  x.textAlign='right';x.fillText('อันดับ 1',bx+bw2,by+44);
+  x.textAlign='center';x.fillStyle='#737b8c';x.font=F(400,24);
+  x.fillText('ราศี × ปีนักษัตร × กรุ๊ปเลือด · 576 ชุด',W/2,by+134);
+  return c.toDataURL('image/png');
+}
+function toast(msg){
+  const t=document.createElement('div');t.className='toast';t.textContent=msg;
+  document.body.appendChild(t);setTimeout(()=>t.remove(),2200);
+}
+$('shareBtn').onclick=()=>{
+  if(!allChosen())return;
+  try{$('shot').src=buildShot();$('shot').classList.remove('hide');$('shotTip').classList.remove('hide');}
+  catch(e){$('shot').classList.add('hide');$('shotTip').classList.add('hide');}
+  $('shareText').value=shareMsg();
+  $('modal').classList.remove('hide');
+};
+$('closeModal').onclick=()=>$('modal').classList.add('hide');
+$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.add('hide');};
+$('copyTxt').onclick=()=>{
+  const txt=shareMsg();
+  const ok=()=>toast('คัดลอกแล้ว วางส่งให้เพื่อนได้เลย');
+  try{
+    navigator.clipboard.writeText(txt).then(ok).catch(()=>{
+      const ta=$('shareText');ta.classList.remove('hide');ta.select();toast('คัดลอกข้อความด้านล่างได้เลย');});
+  }catch(e){const ta=$('shareText');ta.classList.remove('hide');ta.select();toast('คัดลอกข้อความด้านล่างได้เลย');}
+};
+
+/* ---------- table ---------- */
+$('fs').innerHTML+=S.map((s,i)=>`<option value="${i}">${s.th}</option>`).join('');
+$('fz').innerHTML+=Z.map((z,i)=>`<option value="${i}">ปี${z.th}</option>`).join('');
+$('fb').innerHTML+=B.map((b,i)=>`<option value="${i}">กรุ๊ป ${b}</option>`).join('');
+function renderTable(){
+  const q=$('q').value.trim().toLowerCase(), fs=$('fs').value, fz=$('fz').value, fb=$('fb').value;
+  const list=R.filter(r=>{
+    if(fs!==''&&r.s!=fs)return false;
+    if(fz!==''&&r.z!=fz)return false;
+    if(fb!==''&&r.b!=fb)return false;
+    if(!q)return true;
+    const hay=(S[r.s].th+' '+S[r.s].en+' '+Z[r.z].th+' '+Z[r.z].an+' '+B[r.b]+' '+r.r+' '+r.t).toLowerCase();
+    return q.split(/\s+/).every(w=>hay.includes(w));
+  });
+  $('empty').classList.toggle('hide',!!list.length);
+  $('tb').innerHTML=list.slice(0,600).map(r=>{
+    const me=(r.s===sel.s&&r.z===sel.z&&r.b===sel.b);
+    return `<tr class="${me?'me':''}" data-s="${r.s}" data-z="${r.z}" data-b="${r.b}">
+      <td class="n">${r.r}</td><td>${S[r.s].th}</td><td>ปี${Z[r.z].th}</td><td>${B[r.b]}</td>
+      <td>${r.t}</td><td class="dsc">${r.d}</td></tr>`;}).join('');
+  $('tb').querySelectorAll('tr').forEach(tr=>tr.onclick=()=>setAll(+tr.dataset.s,+tr.dataset.z,+tr.dataset.b));
+}
+['q','fs','fz','fb'].forEach(id=>$(id).addEventListener('input',renderTable));
+
+/* ---------- start ---------- */
+ORDER.forEach(paintStep); paintDots(); renderTable();
+padCarou(); centerSign(false); scrollZod(false); markZod();
+(function fromHash(){
+  const m=/^#s(\d{1,2})z(\d{1,2})b(\d)$/.exec(location.hash||'');
+  if(!m)return;
+  const s=+m[1],z=+m[2],bl=+m[3];
+  if(s>11||z>11||bl>3)return;
+  firstReveal=false;
+  $('fromlink').classList.remove('hide');
+  setAll(s,z,bl);
+})();
+addEventListener('resize',()=>{padCarou();centerSign(false);});
+addEventListener('keydown',e=>{
+  if(/input|select|textarea/i.test(e.target.tagName))return;
+  if(e.key==='ArrowLeft'){sTouched=true;choose('s',((sel.s===null?1:sel.s)+S.length-1)%S.length);}
+  if(e.key==='ArrowRight'){sTouched=true;choose('s',((sel.s===null?-1:sel.s)+1)%S.length);}
+});
+}
+</script>
+</body>
+</html>
