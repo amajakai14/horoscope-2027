@@ -1,0 +1,10 @@
+{
+  "name": "horoscope-2027",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ดูดวง 2027 — จัดอันดับดวง 576 ชุด จากราศี x ปีนักษัตร x กรุ๊ปเลือด",
+  "engines": { "node": "22.x" },
+  "dependencies": {
+    "@napi-rs/canvas": "^0.1.80"
+  }
+}

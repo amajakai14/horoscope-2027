@@ -1,35 +1,26 @@
 # ดูดวง 2027 — ราศี × ปีนักษัตร × กรุ๊ปเลือด
 
-เว็บสแตติกล้วน ไม่มี build step ไม่มี dependency
+จัดอันดับดวงปี 2027 จาก 576 ชุด (12 ราศี × 12 ปีนักษัตร × 4 กรุ๊ปเลือด)
 
 ## โครงสร้าง
-- `index.html` — ทั้งเว็บ (HTML + CSS + JS ในไฟล์เดียว)
-- `data.json` — อันดับทั้ง 576 ชุด พร้อมคำอธิบาย
-- `vercel.json` — ตั้งค่า cache ของ data.json
+- `index.html` — ทั้งแอป (HTML + CSS + JS ไฟล์เดียว) ฟลว์เลือก 3 ขั้น แล้วเฉลยอันดับ
+- `data.json` — ลำดับอันดับทั้ง 576 ชุด + ตารางวลีสำหรับประกอบคำอธิบาย (หน้าเว็บประกอบเองตอนโหลด)
+- `api/og.js` — สร้างการ์ด OG ขนาด 1200×630 เป็น PNG ตามผลของแต่ละคน
+- `api/share.js` — หน้า `/r/<code>` ที่มี OG meta เฉพาะผลนั้น แล้วเด้งผู้ใช้จริงเข้าแอป
+- `api/_shared.js` — ถอด code (`s<ราศี>z<นักษัตร>b<เลือด>`) เป็นอันดับ/ระดับ/คำอธิบาย/เฉดสี
+- `api/fonts/` — Sarabun (Regular, Light) สำหรับ render ภาษาไทยฝั่งเซิร์ฟเวอร์
 
-## Deploy ขึ้น Vercel
+## การแชร์
+ปุ่มแชร์จะให้ลิงก์หน้าตาแบบ `https://<โดเมน>/r/s4z5b0`
+เมื่อวางในไลน์ (หรือที่อื่นที่อ่าน Open Graph) จะดึง `og:image` จาก `/api/og?c=s4z5b0`
+ซึ่งเป็นการ์ดผลเฉพาะของคนนั้น — อันดับ เฉดสี กลุ่มดาวของราศี และคำอธิบายย่อ
 
-### วิธีที่ 1 — ลากวาง (ง่ายสุด ไม่ต้องลงอะไร)
-1. แตกไฟล์ zip ออกมา
-2. เปิด https://vercel.com/new
-3. ลากโฟลเดอร์ที่แตกแล้วไปวางในช่อง deploy
-4. Framework Preset เลือก **Other** แล้วกด Deploy
-
-### วิธีที่ 2 — Vercel CLI
+## รันในเครื่อง
 ```bash
-npm i -g vercel
-cd <โฟลเดอร์นี้>
-vercel          # พรีวิว
-vercel --prod   # ขึ้น production
+npm i
+npx vercel dev
 ```
+(เปิดไฟล์ด้วย `file://` ตรง ๆ ไม่ได้ เพราะ `data.json` จะติด CORS และ `/api/*` จะไม่ทำงาน)
 
-### วิธีที่ 3 — ผ่าน GitHub
-```bash
-git init && git add . && git commit -m "horoscope 2027"
-gh repo create horoscope-2027 --public --source=. --push
-```
-แล้วไปที่ https://vercel.com/new เลือก import repo นี้ Framework Preset เป็น **Other**
-
-## หมายเหตุ
-ต้องเสิร์ฟผ่าน HTTP server (เปิดไฟล์ด้วย `file://` ตรง ๆ จะโหลด `data.json` ไม่ได้เพราะติด CORS)
-ทดสอบในเครื่อง: `npx serve .` แล้วเปิด http://localhost:3000
+## Deploy
+ผูกกับ Vercel ไว้แล้ว — push ขึ้น `main` จะ deploy อัตโนมัติ

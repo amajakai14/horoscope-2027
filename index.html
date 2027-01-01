@@ -119,8 +119,9 @@ body{background:var(--bg);color:var(--txt);font-family:"Sarabun","Noto Sans Thai
 .shot{width:100%;border-radius:8px;display:block;border:1px solid var(--line)}
 .sheet .tip{font-size:12px;color:var(--dim);margin-top:12px;line-height:1.8}
 .sheet .row{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:14px}
-.sheet textarea{width:100%;margin-top:12px;background:var(--bg2);border:1px solid var(--line);color:var(--txt);
- border-radius:6px;padding:10px;font-family:inherit;font-size:12.5px;line-height:1.8;resize:vertical;min-height:92px}
+.sheet .linkbox{width:100%;margin-top:12px;background:var(--bg2);border:1px solid var(--line);color:var(--txt);
+ border-radius:6px;padding:10px 12px;font-family:inherit;font-size:12.5px;text-align:center;outline:none}
+.sheet .linkbox:focus{border-color:#7b8496}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#eef1f7;color:#22262f;
  padding:9px 20px;border-radius:30px;font-size:13px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .fromlink{font-size:12px;color:var(--dim);margin-bottom:14px;letter-spacing:.04em}
@@ -253,13 +254,13 @@ tr:hover td{background:#333947;cursor:pointer}
 <div class="modal hide" id="modal">
   <div class="sheet">
     <h3>แชร์ผลให้เพื่อน</h3>
-    <img class="shot" id="shot" alt="รูปผลดูดวงปี 2027">
-    <div class="tip" id="shotTip">กดค้างที่รูปเพื่อบันทึกลงเครื่อง แล้วส่งต่อได้เลย</div>
+    <img class="shot" id="shot" alt="การ์ดผลดูดวงปี 2027">
+    <div class="tip">วางลิงก์นี้ในไลน์ การ์ดผลของคุณจะขึ้นให้เอง<br>เพื่อนกดแล้วจะเห็นผลของคุณ และลองดูของตัวเองต่อได้</div>
+    <input class="linkbox" id="linkBox" readonly>
     <div class="row">
-      <button class="btn" id="copyTxt">คัดลอกข้อความ + ลิงก์</button>
+      <button class="btn" id="copyLink">แชร์ลิงก์</button>
       <button class="btn" id="closeModal">ปิด</button>
     </div>
-    <textarea id="shareText" class="hide" readonly></textarea>
   </div>
 </div>
 
@@ -531,103 +532,36 @@ $('reset').onclick=()=>{
 $('toList').onclick=()=>$('listSec').scrollIntoView({behavior:'smooth'});
 
 /* ---------- share ---------- */
-function shareLink(){return location.origin+location.pathname;}
-function shareMsg(){
-  const row=idx[sel.s+'-'+sel.z+'-'+sel.b];
-  const pct=Math.max(1,Math.ceil(row.r/576*100));
-  const band=pct<=50?('ท็อป '+pct+'%'):('ท้ายตาราง '+(101-pct)+'%');
-  return `ดวงปี 2027 ของเรา\n${S[sel.s].th} × ปี${Z[sel.z].th} × กรุ๊ป ${B[sel.b]}\n`
-       + `อันดับ ${row.r} จาก 576 (${band}) — ${row.t}\n\nมาลองดูของคุณบ้าง\n${shareLink()}`;
-}
-function wrapTh(ctx,text,maxW){
-  let units;
-  try{units=[...new Intl.Segmenter('th',{granularity:'word'}).segment(text)].map(x=>x.segment);}
-  catch(e){units=text.split('');}
-  const lines=[];let cur='';
-  for(const u of units){
-    if(cur && ctx.measureText(cur+u).width>maxW){lines.push(cur);cur=u;}
-    else cur+=u;
-  }
-  if(cur)lines.push(cur);
-  return lines;
-}
-function buildShot(){
-  const row=idx[sel.s+'-'+sel.z+'-'+sel.b];
-  const pct=Math.max(1,Math.ceil(row.r/576*100)), col=rankColor(pct);
-  const W=1080,c=document.createElement('canvas');
-  const x0=c.getContext('2d');
-  const F=(w,sz)=>`${w} ${sz}px "Sarabun","Noto Sans Thai","Leelawadee UI","Tahoma",sans-serif`;
-  x0.font=F(400,31);
-  const lines=wrapTh(x0,row.d,W-240).slice(0,8);
-  const descBottom=826+lines.length*50, by=descBottom+86, H=by+196;
-  c.width=W;c.height=H;
-  const x=c.getContext('2d');
-  x.fillStyle='#22262f';x.fillRect(0,0,W,H);
-  x.fillStyle='#2b303b';x.fillRect(48,48,W-96,H-96);
-  /* faint stars */
-  const r0=rng(77);
-  for(let k=0;k<46;k++){x.globalAlpha=.13+r0()*.25;x.beginPath();
-    x.arc(60+r0()*(W-120),60+r0()*(H-120),1+r0()*2.2,0,7);x.fillStyle='#c9cfdb';x.fill();}
-  x.globalAlpha=1;
-  x.textAlign='center';
-  x.fillStyle='#8d94a5';x.font=F(400,26);x.fillText('H O R O S C O P E   2 0 2 7',W/2,150);
-  /* constellation */
-  const rr=rng(sel.s+3),pts=[],n=7;
-  for(let k=0;k<n;k++){const t=k/(n-1);
-    pts.push([170+t*740+(rr()-.5)*90, 262+Math.sin(t*3.1+sel.s)*50+(rr()-.5)*54]);}
-  x.strokeStyle='rgba(154,162,180,.75)';x.lineWidth=2;
-  x.beginPath();pts.forEach((p,k)=>k?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();
-  pts.forEach((p,k)=>{x.beginPath();x.arc(p[0],p[1],k===3?11:5,0,7);x.fillStyle='#fff';x.fill();});
-  /* rank */
-  x.textAlign='right';x.fillStyle=col;x.font=F(300,168);x.fillText(String(row.r),W/2+34,520);
-  x.textAlign='left';x.fillStyle='#6b7285';x.font=F(400,36);x.fillText('/ 576',W/2+54,520);
-  x.textAlign='center';
-  x.fillStyle=col;x.font=F(400,34);x.fillText(row.t,W/2,585);
-  /* pill */
-  const band=pct<=50?('ท็อป '+pct+'% ของทั้งหมด'):('ท้ายตาราง '+(101-pct)+'%');
-  x.font=F(400,28);const bw=x.measureText(band).width+64;
-  x.strokeStyle=rankColor(pct,.6);x.lineWidth=2;
-  if(x.roundRect){x.beginPath();x.roundRect(W/2-bw/2,620,bw,56,28);x.stroke();}
-  x.fillStyle=col;x.fillText(band,W/2,658);
-  /* combo */
-  x.fillStyle='#b9c0cd';x.font=F(400,34);
-  x.fillText(`${S[sel.s].th} × ปี${Z[sel.z].th} × กรุ๊ป ${B[sel.b]}`,W/2,748);
-  /* description */
-  x.fillStyle=rankTint(pct,20,82);x.font=F(400,31);
-  lines.forEach((ln,k)=>x.fillText(ln,W/2,826+k*50));
-  /* gradient bar */
-  const bx=140,bw2=W-280,g=Math.max(.01,(576-row.r)/575);
-  x.fillStyle='#353b49';x.fillRect(bx,by,bw2,6);
-  const grd=x.createLinearGradient(bx,0,bx+bw2,0);
-  for(let k=0;k<=20;k++){const q=k/20;grd.addColorStop(q,rankColor(100-Math.round(q*99)));}
-  x.fillStyle=grd;x.fillRect(bx,by,bw2*g,6);
-  x.fillStyle='#6b7285';x.font=F(400,24);
-  x.textAlign='left';x.fillText('อันดับ 576',bx,by+44);
-  x.textAlign='right';x.fillText('อันดับ 1',bx+bw2,by+44);
-  x.textAlign='center';x.fillStyle='#737b8c';x.font=F(400,24);
-  x.fillText('ราศี × ปีนักษัตร × กรุ๊ปเลือด · 576 ชุด',W/2,by+134);
-  return c.toDataURL('image/png');
-}
+const SITE='https://horoscope-2027-eight.vercel.app';
+const code=()=>'s'+sel.s+'z'+sel.z+'b'+sel.b;
+const shareUrl=()=>SITE+'/r/'+code();
+const ogUrl=()=>SITE+'/api/og?c='+code();
 function toast(msg){
   const t=document.createElement('div');t.className='toast';t.textContent=msg;
   document.body.appendChild(t);setTimeout(()=>t.remove(),2200);
 }
+function fallbackCopy(){
+  const el=$('linkBox');el.focus();el.select();el.setSelectionRange(0,el.value.length);
+  let done=false;
+  try{done=document.execCommand('copy');}catch(e){}
+  toast(done?'คัดลอกลิงก์แล้ว วางในไลน์ได้เลย':'กดค้างที่ลิงก์เพื่อคัดลอก');
+}
 $('shareBtn').onclick=()=>{
   if(!allChosen())return;
-  try{$('shot').src=buildShot();$('shot').classList.remove('hide');$('shotTip').classList.remove('hide');}
-  catch(e){$('shot').classList.add('hide');$('shotTip').classList.add('hide');}
-  $('shareText').value=shareMsg();
+  $('shot').src=ogUrl();
+  $('linkBox').value=shareUrl();
   $('modal').classList.remove('hide');
 };
 $('closeModal').onclick=()=>$('modal').classList.add('hide');
 $('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.add('hide');};
-$('copyTxt').onclick=()=>{
-  const txt=shareMsg();
-  const ok=()=>toast('คัดลอกแล้ว วางส่งให้เพื่อนได้เลย');
-  try{
-    navigator.clipboard.writeText(txt).then(ok).catch(()=>{
-      const ta=$('shareText');ta.classList.remove('hide');ta.select();toast('คัดลอกข้อความด้านล่างได้เลย');});
-  }catch(e){const ta=$('shareText');ta.classList.remove('hide');ta.select();toast('คัดลอกข้อความด้านล่างได้เลย');}
+$('copyLink').onclick=async()=>{
+  const u=shareUrl();
+  if(navigator.share){
+    try{await navigator.share({title:'ดูดวง 2027',text:'มาลองดูดวงปี 2027 กัน',url:u});return;}
+    catch(e){if(e&&e.name==='AbortError')return;}
+  }
+  try{await navigator.clipboard.writeText(u);toast('คัดลอกลิงก์แล้ว วางในไลน์ได้เลย');}
+  catch(e){fallbackCopy();}
 };
 
 /* ---------- table ---------- */
