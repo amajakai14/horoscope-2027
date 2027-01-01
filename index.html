@@ -279,7 +279,16 @@ fetch("data.json").then(r=>r.json()).then(d=>{DATA=d;boot();})
  .catch(()=>{$('waiting').textContent="โหลดข้อมูลไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง";});
 
 function boot(){
-S=DATA.signs;Z=DATA.zods;B=DATA.bloods;R=DATA.rows;
+S=DATA.signs;Z=DATA.zods;B=DATA.bloods;
+/* rows are rebuilt from the compact table: order[rank-1] = [sign, zodiac, blood] */
+R=DATA.order.map((o,i)=>{
+  const rank=i+1, s=o[0], z=o[1], b=o[2];
+  const T=DATA.tiers.find(t=>rank>=t[0]&&rank<=t[1]);
+  const d=DATA.special[rank] || (T[4]
+    ? `${T[3]} ${DATA.trait[s]}ของคุณจะถูกดึงออกมาใช้ผ่าน${DATA.phrase[z]} ${DATA.good[b]}`
+    : `${T[3]} ปีนี้${DATA.trait[s]}อาจถูกทดสอบผ่าน${DATA.phrase[z]} ${DATA.warn[b]}`);
+  return {r:rank,s:s,z:z,b:b,t:T[2],d:d};
+});
 R.forEach(r=>idx[r.s+'-'+r.z+'-'+r.b]=r);
 
 /* ---------- background + constellation art ---------- */
