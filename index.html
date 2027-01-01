@@ -535,7 +535,7 @@ $('toList').onclick=()=>$('listSec').scrollIntoView({behavior:'smooth'});
 const SITE='https://horoscope-2027-eight.vercel.app';
 const code=()=>'s'+sel.s+'z'+sel.z+'b'+sel.b;
 const shareUrl=()=>SITE+'/r/'+code();
-const ogUrl=()=>SITE+'/api/og?c='+code();
+const ogUrl=()=>SITE+'/og/'+code()+'.png';
 function toast(msg){
   const t=document.createElement('div');t.className='toast';t.textContent=msg;
   document.body.appendChild(t);setTimeout(()=>t.remove(),2200);
