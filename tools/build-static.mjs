@@ -19,7 +19,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c =>
 
 const page = r => {
   const img = `${SITE}/og/${r.code}.png`;
-  const app = `/#${r.code}`;
+  const app = '/?from=friend';   // the card shows their result; the visitor starts their own
   const title = `อันดับ ${r.rank} จาก 576 · ${r.sign} × ${r.zod} × กรุ๊ป ${r.blood}`;
   const desc = `${r.tier} — ${r.band} · มาลองดูดวงปี 2027 ของคุณบ้าง`;
   return `<!DOCTYPE html>

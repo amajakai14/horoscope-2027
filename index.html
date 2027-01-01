@@ -124,7 +124,7 @@ body{background:var(--bg);color:var(--txt);font-family:"Sarabun","Noto Sans Thai
 .sheet .linkbox:focus{border-color:#7b8496}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#eef1f7;color:#22262f;
  padding:9px 20px;border-radius:30px;font-size:13px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.45)}
-.fromlink{font-size:12px;color:var(--dim);margin-bottom:14px;letter-spacing:.04em}
+.fromlink{text-align:center;font-size:12.5px;color:var(--mut);margin-top:10px;letter-spacing:.04em}
 
 /* table */
 .sech{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
@@ -161,6 +161,7 @@ tr:hover td{background:#333947;cursor:pointer}
     <div class="tag">ดูดวงแม่น ๆ ประจำปี — 2027 FORTUNE RANKING</div>
   </div>
   <div class="lead">ตอบ 3 ข้อ แล้วดูว่าดวงคุณอยู่อันดับที่เท่าไรจาก 576 ชุด</div>
+  <div class="fromlink hide" id="fromlink">เพื่อนแชร์ผลของเขามาให้ — มาลองดวงของคุณบ้าง</div>
   <div class="dots"><span id="d0"></span><span id="d1"></span><span id="d2"></span></div>
 </div>
 
@@ -197,7 +198,6 @@ tr:hover td{background:#333947;cursor:pointer}
 
 <div class="card resultcard" id="resultCard">
   <div class="stage">
-    <div class="fromlink hide" id="fromlink">ผลนี้มาจากลิงก์ที่เพื่อนแชร์มา — กด “เริ่มใหม่” เพื่อลองดวงของคุณเอง</div>
     <div id="waiting" class="waiting"><span class="big">✦</span>ผลลัพธ์จะปรากฏเมื่อเลือกครบทั้ง 3 ข้อ</div>
 
     <div id="analyze" class="analyze hide">
@@ -506,7 +506,6 @@ function reveal(){
   requestAnimationFrame(()=>{$('reading').classList.add('show');
     setTimeout(()=>{bi.style.width=g.toFixed(1)+'%';},250);});
   $('shareBtn').classList.remove('hide');
-  try{history.replaceState(null,'','#s'+sel.s+'z'+sel.z+'b'+sel.b);}catch(e){}
   firstReveal=false;
   renderTable();
 }
@@ -524,8 +523,7 @@ $('reset').onclick=()=>{
   sTouched=zTouched=false; firstReveal=true;
   paintControls(); paintDots();
   $('analyze').classList.add('hide');$('resultBox').classList.add('hide');$('waiting').classList.remove('hide');
-  $('shareBtn').classList.add('hide');$('fromlink').classList.add('hide');
-  try{history.replaceState(null,'',location.pathname);}catch(e){}
+  $('shareBtn').classList.add('hide');
   $('step1').scrollIntoView({behavior:'smooth',block:'center'});
   renderTable();
 };
@@ -591,15 +589,7 @@ function renderTable(){
 /* ---------- start ---------- */
 ORDER.forEach(paintStep); paintDots(); renderTable();
 padCarou(); centerSign(false); scrollZod(false); markZod();
-(function fromHash(){
-  const m=/^#s(\d{1,2})z(\d{1,2})b(\d)$/.exec(location.hash||'');
-  if(!m)return;
-  const s=+m[1],z=+m[2],bl=+m[3];
-  if(s>11||z>11||bl>3)return;
-  firstReveal=false;
-  $('fromlink').classList.remove('hide');
-  setAll(s,z,bl);
-})();
+if(/[?&]from=friend\b/.test(location.search)) $('fromlink').classList.remove('hide');
 addEventListener('resize',()=>{padCarou();centerSign(false);});
 addEventListener('keydown',e=>{
   if(/input|select|textarea/i.test(e.target.tagName))return;
